@@ -28,10 +28,11 @@ def render(grid: Grid, frames: list[State], out: str | Path, fps: int = 10, dpi:
     fig = Figure(figsize=(grid.width * scale + 0.4, grid.height * scale + 0.6))
     FigureCanvasAgg(fig)
     ax = fig.add_axes((0.02, 0.02, 0.96, 0.9))
+    # vmax > 1 draws blocked cells mid-grey instead of black
     ax.imshow(~grid.free, cmap="Greys", vmin=0, vmax=1.5, interpolation="nearest")
     ax.set_xticks([])
     ax.set_yticks([])
-    size = max(4.0, (300 * scale) ** 2 / 4)
+    size = (2 * 72 * scale) ** 2  # marker area in pt^2: about 2 cells wide, for visibility
     goals = ax.scatter(*_xy(grid, frames[0].goal).T, s=size / 3, c=colors, marker="x")
     robots = ax.scatter(*_xy(grid, frames[0].pos).T, s=size, c=colors, edgecolors="black")
     title = ax.set_title("")
