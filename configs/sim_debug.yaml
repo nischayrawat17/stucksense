@@ -1,0 +1,8 @@
+# Small debug run on the 10-20 warehouse. See DESIGN.md §2 for definitions.
+map_path: maps/warehouse-10-20-10-2-1.map
+n_robots: 100
+seed: 0
+p_delay: 0.01   # probability per free robot-tick that a delay starts
+delay_min: 1    # ticks, inclusive
+delay_max: 10   # ticks, inclusive
+max_ticks: 500
