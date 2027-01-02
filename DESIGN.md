@@ -32,11 +32,11 @@ The simpler explanations are: throttling how many robots move, and randomly time
 | Term | Definition |
 |---|---|
 | **Map** | 4-connected grid; cells are free or blocked. Loaded from MovingAI `.map` files. |
-| **Tick** | One simulation step. Every robot either moves one cell or waits. |
+| **Tick** | One simulation step. Every robot either moves one cell or waits. An action is the robot's next cell; its current cell means wait. |
 | **Robot state** | Position, current task (pickup cell, then drop-off cell), and remaining delay ticks. |
-| **Task** | Lifelong: a robot that finishes a drop-off immediately receives a new random pickup/drop-off pair. |
+| **Task** | Lifelong: a robot that finishes a drop-off immediately receives a new random pickup/drop-off pair. No two robots share a current goal; a goal may be another robot's current cell. Goals are drawn from the largest connected free region. |
 | **Conflict** | Two robots in the same cell at the same tick (vertex), or swapping cells in one tick (edge). Both are forbidden. |
-| **Delay** | At each tick, a robot is delayed with probability `p_delay` for a duration drawn from a set distribution, during which it cannot move. The random draw is keyed by `(seed, robot_id, tick)`, so forked runs see identical delays. |
+| **Delay** | At each tick, a robot that is not already delayed starts a delay with probability `p_delay`; the duration is uniform on `[delay_min, delay_max]` ticks (default 1–10), during which it cannot move. The draw is a hash of `(seed, robot_id, tick)`, so forked runs see identical delays. |
 | **Progress** | A robot makes progress at a tick if its shortest-path distance to its current goal decreases. |
 | **Stuck robot** | A robot with an unfinished task that has made no progress for `T_stuck` consecutive ticks (default 10). |
 | **Zone** | A fixed square tile of the map, `Z × Z` cells (default 8). |
@@ -80,8 +80,8 @@ Flow Free rules that do **not** transfer (say so in the paper): checkerboard par
 
 **Module contracts**
 
-- `Sim.reset(cfg) -> State`, `Sim.step(actions) -> State, info`, `Sim.fork() -> Sim`, with a gym-like interface in the style of POGEMA.
-- `Planner.plan(state) -> actions`. PIBT first; other planners implement the same interface.
+- `Sim(cfg)`, `Sim.reset() -> State`, `Sim.step(actions) -> State, info`, `Sim.fork() -> Sim`, with a gym-like interface in the style of POGEMA.
+- `Planner.plan(state) -> actions`. PIBT first; other planners implement the same interface. PIBT priority = ticks since the current goal was assigned, ties by lower id; a pushed robot breaks distance ties by stepping off the pusher's path.
 - `features(state, plan) -> np.ndarray[C, H, W]`: stacked grids the network reads.
 - `Forecaster(x) -> risk[Hz, Wz]`: one score per zone.
 - `Trigger.decide(state, risk) -> list[Intervention]`. Every baseline is a Trigger.
@@ -253,9 +253,10 @@ stucksense/
 ## 10. Open decisions (decide before the milestone that needs them)
 
 - [ ] Fixed zones vs sliding windows (M2)
+- [ ] Gate definition on gridded warehouses: warehouse-10-20 has no articulation points, so narrow corridors must count (M2)
 - [ ] `T_stuck`, `N_jam`, `k`, `Z` defaults: tune on a pilot run, then freeze and record them here (M2)
 - [ ] Forecaster architecture: small CNN vs a GNN over gate nodes (M3)
-- [ ] Rotation actions (as in LoRR) or not (M1; default: no)
+- [x] Rotation actions (as in LoRR) or not (M1): **no**
 - [ ] Whether to validate on the LoRR Start-Kit as a second simulator (M5)
 - [ ] Advisor: which VT robotics professor to email (by M3)
 

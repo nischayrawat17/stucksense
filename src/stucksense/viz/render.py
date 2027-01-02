@@ -41,7 +41,7 @@ def render(grid: Grid, frames: list[State], out: str | Path, fps: int = 10, dpi:
         s = frames[k]
         robots.set_offsets(_xy(grid, s.pos))
         goals.set_offsets(_xy(grid, s.goal))
-        robots.set_linewidths(np.where(s.delay_remaining > 0, 2.0, 0.0))
+        robots.set_linewidth(np.where(s.delay_remaining > 0, 2.0, 0.0))
         title.set_text(f"tick {s.tick}   tasks done {int(s.tasks_done.sum())}")
         return robots, goals, title
 
